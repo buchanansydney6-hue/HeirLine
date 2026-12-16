@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HeirLine with JD</title>
+<meta name="claude:search" content="HeirLine is a real estate wholesaling dashboard with lead tracker, probate and tax delinquent leads, skip tracing links, buyers and hard money lenders, CSV import, call and text automation, and an assistant named JD. It has a sign-in gate and a free trial.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mu:#667085;--bd:#e2e5ea;--ac:#0f6e56;--ac2:#e6f4ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1317;--card:#181e25;--tx:#e8ebef;--mu:#9aa4b2;--bd:#2a323c;--ac:#3ec9a0;--ac2:#14302a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:8px}
+h1{font-size:18px;margin:0}h1 span{color:var(--ac)}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{white-space:nowrap}main{max-width:1000px;margin:0 auto;padding:16px}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on,button.pri,.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);max-width:100%}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat b{font-size:24px;display:block}.stat span,.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.tag{background:var(--ac2);color:var(--ac);padding:2px 8px;border-radius:99px;font-size:12px}
+.bar{height:10px;background:var(--ac);border-radius:5px}.hide{display:none}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#gate .card{max-width:400px;width:100%}
+.vid{aspect-ratio:16/9;background:#10151b;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:12px}
+#chat{height:260px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px}
+.m{margin:6px 0}.m.j{color:var(--ac)}.note{font-size:12px;color:var(--mu)}
+</style></head><body>
+<div id="gate"><div class="card">
+<h1>Heir<span>Line</span> <span class="mu">with JD</span></h1>
+<p class="mu">Sign in to view leads, tools and buyers. New here? Start your free trial, no card needed.</p>
+<div class="row"><input id="em" type="email" placeholder="Email" style="flex:1"></div>
+<div class="row"><input id="pw" type="password" placeholder="Password" style="flex:1"></div>
+<div class="row"><button class="pri" data-a="auth" data-p="in">Sign in</button><button data-a="auth" data-p="up">Start free trial</button></div>
+<div id="gmsg" class="note"></div>
+<p class="note">$20/month after your one free 7-day trial. Your account and leads are stored securely on the server.</p>
+</div></div>
+
+<div id="app" class="hide">
+<header><h1>Heir<span>Line</span></h1><div><span id="plan" class="tag"></span> <button data-a="logout">Sign out</button></div></header>
+<nav id="nav"></nav>
+<main>
+<section id="t-dash"><h2>Lead dashboard</h2><div class="grid" id="stats"></div>
+<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Pipeline</h3><div id="pipe"></div></div></section>
+
+<section id="t-leads" class="hide"><h2>Lead tracker</h2><div class="card">
+<div class="row"><input id="ln" placeholder="Owner name"><input id="la" placeholder="Property address" style="flex:1;min-width:160px"><select id="ls"></select><select id="lt"><option>Probate</option><option>Tax delinquent</option><option>Imported</option></select><input id="lp" placeholder="Phone"><button class="pri" data-a="addLead">Add lead</button></div>
+<div class="row"><select id="ft" data-c="drawLeads"><option value="">All types</option><option>Probate</option><option>Tax delinquent</option><option>Imported</option></select><select id="fs" data-c="drawLeads"><option value="">All statuses</option></select></div>
+<div class="tw"><table id="ltab"></table></div></div></section>
+
+<section id="t-acq" class="hide"><h2>Acquisitions</h2>
+<div class="card"><h3 style="margin-top:0">Property search</h3>
+<div class="row"><input id="ps" placeholder="Address, city or county" style="flex:1;min-width:200px"><select id="pst"></select></div>
+<div class="row"><button data-a="ps" data-p="z">Zillow</button><button data-a="ps" data-p="r">Realtor.com</button><button data-a="ps" data-p="c">County records</button><button data-a="ps" data-p="p">Probate court search</button><button data-a="ps" data-p="t">Tax delinquent list</button></div>
+<p class="note">Opens public sources in a new tab. Live in-app property data needs a paid data provider API.</p></div>
+<div class="card"><h3 style="margin-top:0">Skip tracer</h3>
+<div class="row"><input id="sf" placeholder="First name"><input id="sl" placeholder="Last name"><input id="sc" placeholder="City"><select id="ss"></select></div>
+<div class="row"><button data-a="sk" data-p="t">TruePeopleSearch</button><button data-a="sk" data-p="f">FastPeopleSearch</button><button data-a="sk" data-p="g">Google obituary check</button></div>
+<p class="note">Tip: for probate leads, search the decedent, then the personal representative named in the filing.</p></div></section>
+
+<section id="t-dispo" class="hide"><h2>Dispositions</h2>
+<div class="card"><h3 style="margin-top:0">Cash buyers</h3>
+<div class="row"><input id="bn" placeholder="Buyer / company"><input id="bm" placeholder="Markets / areas"><input id="bc" placeholder="Phone or email"><button class="pri" data-a="addB" data-p="buyers|b">Add buyer</button></div>
+<div class="tw"><table id="btab"></table></div></div>
+<div class="card"><h3 style="margin-top:0">Hard money lenders</h3>
+<div class="row"><input id="hn" placeholder="Lender"><input id="hm" placeholder="States / terms"><input id="hc" placeholder="Phone or email"><button class="pri" data-a="addB" data-p="lenders|h">Add lender</button></div>
+<div class="tw"><table id="htab"></table></div>
+<p class="note">Sample rows are placeholders. Replace them with your verified contacts.</p></div></section>
+
+<section id="t-auto" class="hide"><h2>AI call &amp; text automation</h2><div class="card">
+<div class="row"><select id="al"><option value="">Select lead group</option><option>Probate</option><option>Tax delinquent</option><option>Imported</option></select><select id="ac"><option>Text</option><option>AI call</option><option>Text then call</option></select><select id="at"></select></div>
+<textarea id="am" rows="4" style="width:100%"></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" data-a="camp">Queue campaign</button><span id="amsg" class="mu"></span></div>
+<p class="note">Messages go out through your Twilio number, 11am-8pm Eastern only, and STOP replies are honored. You are responsible for TCPA, Do Not Call and state telemarketing rules: honor opt-outs and calling hours.</p>
+<div class="tw"><table id="qtab"></table></div></div></section>
+
+<section id="t-imp" class="hide"><h2>Import your leads</h2><div class="card">
+<p class="mu">CSV columns: name, address, phone, type, state</p>
+<input type="file" id="cf" accept=".csv"> <button class="pri" data-a="imp">Import</button> <span id="imsg" class="mu"></span>
+<h3>Or paste CSV</h3><textarea id="cp" rows="5" style="width:100%" placeholder="Jane Doe,12 Oak St,555-0100,Probate,GA"></textarea></div></section>
+
+<section id="t-train" class="hide"><h2>Training</h2>
+<div class="vid"><b>How to use HeirLine (video)</b><span class="mu">Upload your recorded walkthrough, then paste its link below.</span>
+<input id="vu" placeholder="Video URL (YouTube/Vimeo)" style="width:80%"><button class="pri" data-a="vlink">Save link</button><a id="vl" class="btn hide" target="_blank" rel="noopener">Watch</a></div>
+<div class="card" style="margin-top:14px"><ol><li>Import or add leads in the tracker.</li><li>Use Acquisitions to research the property and skip trace the owner.</li><li>Run text and call outreach from Automation.</li><li>Lock the contract, then market it to buyers in Dispositions.</li><li>Line up hard money for buyers who need funding.</li><li>Ask JD anytime for scripts, steps and next actions.</li></ol></div></section>
+
+<section id="t-jd" class="hide"><h2>JD, your AI wholesaling assistant</h2><div class="card">
+<div id="chat"></div><div class="row"><input id="ci" placeholder="Ask JD: probate script, MAO, assignment, tax delinquent..." style="flex:1;min-width:200px"><button class="pri" data-a="ask">Send</button></div>
+<p class="note">JD is powered by Claude. Confirm legal questions with an attorney.</p></div></section>
+</main></div>
+
+<script>
+const $=id=>document.getElementById(id);
+// States where wholesaling is not restricted by dedicated license/disclosure laws (verify with an attorney)
+const EXCL=['IL','OK','OR','PA','SC','VA','WI','ND'];
+const ALL='AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const ST=ALL.filter(s=>!EXCL.includes(s));
+const STAT=['New','Contacted','Appointment','Offer made','Under contract','Assigned','Closed','Dead'];
+const MEM={};
+const SAFE=(k,d)=>{if(k in MEM)return MEM[k];try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const SAVE=(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let user=null,D={};
+const sample=[{n:'Estate of R. Hall',a:'412 Pine Ln, Atlanta',p:'',t:'Probate',s:'GA',st:'New'},{n:'M. Brooks',a:'88 Lake Dr, Tampa',p:'',t:'Tax delinquent',s:'FL',st:'Contacted'},{n:'Estate of L. Nguyen',a:'20 Mesa Rd, Phoenix',p:'',t:'Probate',s:'AZ',st:'Appointment'}];
+function fill(el,arr,first){el.innerHTML=(first?`<option value="">${first}</option>`:'')+arr.map(x=>`<option>${x}</option>`).join('')}
+let ME=null,JH=[],st;
+const J=(u,m,b)=>fetch(u,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+async function auth(m){const e=$('em').value.trim(),p=$('pw').value;if(!e||p.length<8){$('gmsg').textContent='Enter an email and a password of 8+ characters.';return}
+ $('gmsg').textContent='Working\u2026';const r=await J(m==='up'?'/api/auth/signup':'/api/auth/login','POST',{email:e,password:p});const j=await r.json().catch(()=>({}));
+ if(!r.ok){$('gmsg').textContent=j.error||'Something went wrong';return}boot()}
+async function logout(){await J('/api/auth/logout','POST');user=null;ME=null;$('app').classList.add('hide');$('gate').innerHTML=GATE;$('gate').classList.remove('hide')}
+async function boot(){const r=await J('/api/me');if(!r.ok){$('gate').classList.remove('hide');$('app').classList.add('hide');return}
+ ME=await r.json();user=ME.email;
+ const d=await (await J('/api/data')).json();
+ D=Object.assign({leads:sample,buyers:[{n:'Sample Buyer LLC',m:'Atlanta metro',c:'add contact'}],lenders:[{n:'Sample Lender',m:'GA, FL | 12% / 2 pts',c:'add contact'}],q:[],vid:''},d);
+ if(!ME.active){paywall();return}
+ $('gate').classList.add('hide');$('app').classList.remove('hide');
+ $('plan').textContent=ME.paid?'Member $20/mo':'Free trial: '+ME.daysLeft+' day(s) left';
+ $('nav').innerHTML=[['dash','Dashboard'],['leads','Lead tracker'],['acq','Acquisitions'],['dispo','Dispositions'],['auto','Call & text AI'],['imp','Import leads'],['train','Training'],['jd','Ask JD']].map(x=>`<button data-a="tab" data-p="${x[0]}" id="n-${x[0]}">${x[1]}</button>`).join('')+(ME.paid?'':'<button class="pri" data-a="pay">Subscribe $20/mo</button>');
+ [$('ls'),$('pst'),$('ss')].forEach(s=>fill(s,ST));fill($('at'),['Probate opener','Tax delinquent opener','Follow-up']);
+ fill($('fs'),STAT,'All statuses');$('at').onchange=tpl;tpl();
+ $('vu').value=D.vid;vshow();tab('dash');
+ if(!$('chat').children.length)chat('j','Hi, I\'m JD. Ask me for a probate script, tax delinquent approach, MAO formula, or next steps on a deal.')}
+function paywall(){$('gate').classList.remove('hide');$('app').classList.add('hide');
+ $('gate').innerHTML='<div class="card"><h1>Your free trial has ended</h1><p class="mu">Keep access to leads, skip tracing, buyers, and JD for $20/month.</p><button class="pri" data-a="pay">Subscribe $20/mo</button> <button data-a="logout">Sign out</button></div>'}
+async function pay(){const r=await J('/api/billing/checkout','POST');const j=await r.json().catch(()=>({}));if(j.url)location.href=j.url;else alert(j.error||'Billing unavailable')}
+function save(){clearTimeout(st);st=setTimeout(()=>J('/api/data','PUT',D),400)}
+function tab(t){document.querySelectorAll('main section').forEach(s=>s.classList.add('hide'));$('t-'+t).classList.remove('hide');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='n-'+t));drawAll()}
+function drawAll(){drawStats();drawLeads();drawB();drawQ()}
+function drawStats(){const L=D.leads,c=s=>L.filter(l=>l.st===s).length;
+ $('stats').innerHTML=[['Total leads',L.length],['Probate',L.filter(l=>l.t==='Probate').length],['Tax delinquent',L.filter(l=>l.t==='Tax delinquent').length],['Under contract',c('Under contract')],['Closed',c('Closed')]].map(x=>`<div class="card stat" style="margin:0"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ const mx=Math.max(1,...STAT.map(c));$('pipe').innerHTML=STAT.map(s=>`<div class="row" style="flex-wrap:nowrap"><span style="width:110px">${s}</span><div style="flex:1"><div class="bar" style="width:${c(s)/mx*100}%;min-width:3px"></div></div><b>${c(s)}</b></div>`).join('')}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawLeads(){const t=$('ft').value,s=$('fs').value;
+ $('ltab').innerHTML='<tr><th>Owner</th><th>Property</th><th>State</th><th>Type</th><th>Phone</th><th>Status</th><th></th></tr>'+D.leads.map((l,i)=>({l,i})).filter(o=>(!t||o.l.t===t)&&(!s||o.l.st===s)).map(o=>`<tr><td>${esc(o.l.n)}</td><td>${esc(o.l.a)}</td><td>${esc(o.l.s)}</td><td><span class="tag">${esc(o.l.t)}</span></td><td>${esc(o.l.p)}</td><td><select data-c="setst" data-p="${o.i}">${STAT.map(x=>`<option${x===o.l.st?' selected':''}>${x}</option>`).join('')}</select></td><td><button data-a="del" data-p="leads|${o.i}">✕</button></td></tr>`).join('')}
+function addLead(){if(!$('ln').value&&!$('la').value)return;D.leads.unshift({n:$('ln').value,a:$('la').value,p:$('lp').value,t:$('lt').value,s:$('ls').value,st:'New'});save();['ln','la','lp'].forEach(i=>$(i).value='');drawAll()}
+function q(s){return encodeURIComponent(s)}
+function ps(k){const v=$('ps').value.trim(),s=$('pst').value;if(!v)return;
+ const u={z:'https://www.zillow.com/homes/'+q(v+' '+s)+'_rb/',r:'https://www.realtor.com/realestateandhomes-search/'+q(v),c:'https://www.google.com/search?q='+q(v+' '+s+' county property records assessor'),p:'https://www.google.com/search?q='+q(v+' '+s+' probate court case search'),t:'https://www.google.com/search?q='+q(v+' '+s+' delinquent tax list')}[k];window.open(u,'_blank','noopener')}
+function sk(k){const n=($('sf').value+' '+$('sl').value).trim(),c=$('sc').value,s=$('ss').value;if(!n)return;
+ const u={t:'https://www.truepeoplesearch.com/results?name='+q(n)+'&citystatezip='+q(c+' '+s),f:'https://www.fastpeoplesearch.com/name/'+q(n.replace(/ /g,'-')),g:'https://www.google.com/search?q='+q(n+' '+c+' '+s+' obituary')}[k];window.open(u,'_blank','noopener')}
+function addB(k,p){const n=$(p+'n').value;if(!n)return;D[k].push({n,m:$(p+'m').value,c:$(p+'c').value});save();['n','m','c'].forEach(x=>$(p+x).value='');drawB()}
+function drawB(){[['buyers','btab','Buyer'],['lenders','htab','Lender']].forEach(([k,id,h])=>$(id).innerHTML=`<tr><th>${h}</th><th>Details</th><th>Contact</th><th></th></tr>`+D[k].map((b,i)=>`<tr><td>${esc(b.n)}</td><td>${esc(b.m)}</td><td>${esc(b.c)}</td><td><button data-a="delb" data-p="${k}|${i}">✕</button></td></tr>`).join(''))}
+const TPL={'Probate opener':'Hi {name}, I\'m sorry for your loss. I buy homes as-is, no repairs or agents, and can help if you\'d like to sell {address}. Is that something you\'d consider?','Tax delinquent opener':'Hi {name}, I help homeowners with back taxes on {address}. I can make a cash offer and close fast. Would you like a no-pressure offer? Reply STOP to opt out.','Follow-up':'Hi {name}, following up about {address}. Still open to a cash offer? Reply STOP to opt out.'};
+function tpl(){$('am').value=TPL[$('at').value]}
+async function camp(){const g=$('al').value;if(!g){$('amsg').textContent='Pick a lead group.';return}
+ const L=D.leads.filter(l=>l.t===g&&l.p).map(l=>({n:l.n,a:l.a,p:l.p}));$('amsg').textContent='Sending\u2026';
+ const r=await J('/api/campaign','POST',{channel:$('ac').value,message:$('am').value,leads:L});const j=await r.json().catch(()=>({}));
+ if(!r.ok){$('amsg').textContent=j.error||'Failed';return}
+ D.q.unshift({g,c:$('ac').value,n:j.sent,d:new Date().toLocaleString(),m:$('am').value.slice(0,50)+'\u2026'});save();$('amsg').textContent=j.sent+' sent, '+j.skipped+' skipped.';drawQ()}
+function drawQ(){$('qtab').innerHTML='<tr><th>Group</th><th>Channel</th><th>Leads</th><th>Queued</th><th>Message</th></tr>'+D.q.map(x=>`<tr><td>${esc(x.g)}</td><td>${esc(x.c)}</td><td>${x.n}</td><td>${esc(x.d)}</td><td>${esc(x.m)}</td></tr>`).join('')}
+function csvRows(t){return t.split(/\r?\n/).map(r=>r.split(',').map(c=>c.trim().replace(/^"|"$/g,''))).filter(r=>r.length>1&&r[0].toLowerCase()!=='name')}
+function imp(){const f=$('cf').files[0],go=t=>{const R=csvRows(t);R.forEach(r=>D.leads.push({n:r[0],a:r[1]||'',p:r[2]||'',t:r[3]||'Imported',s:r[4]||'',st:'New'}));save();$('imsg').textContent=R.length+' leads imported.';drawAll()};
+ if(f){const r=new FileReader();r.onload=()=>go(r.result);r.readAsText(f)}else if($('cp').value)go($('cp').value)}
+function vlink(){D.vid=$('vu').value;save();vshow()}
+function vshow(){const a=$('vl');if(/^https?:\/\//.test(D.vid)){a.href=D.vid;a.classList.remove('hide')}else a.classList.add('hide')}
+function chat(w,t){const d=document.createElement('div');d.className='m '+w;d.textContent=(w==='j'?'JD: ':'You: ')+t;$('chat').appendChild(d);$('chat').scrollTop=1e9}
+const KB=[[/probate/,'Probate: find new filings at the county probate court, identify the personal representative, then skip trace them. Open gently: acknowledge the loss, offer a simple as-is sale, and never pressure. Follow up 4-6 times over 60 days.'],[/tax|delinq/,'Tax delinquent: pull the county delinquent list, check liens and equity on the assessor site, and contact owners before the tax sale date. Equity plus urgency makes the best deals.'],[/mao|offer|arv/,'MAO = (ARV × 70%) − repairs − your assignment fee. Example: ARV $200k, repairs $30k, fee $10k → 140,000 − 30,000 − 10,000 = $100k.'],[/assign|contract/,'Use your state\'s purchase agreement with an assignment clause and add "and/or assigns". Disclose your intent in states that require it, and use a title company experienced with wholesale closings. Have a local attorney review.'],[/buyer|dispo/,'Disposition: send a short blast with photos, ARV, asking price and close date to your Dispositions list. Build your list from county cash sales and investor meetups.'],[/skip/,'Skip tracing: start with TruePeopleSearch, cross-check on FastPeopleSearch, confirm by address match. Verify numbers against Do Not Call lists before calling.'],[/call|text|sms|tcpa/,'Automation tip: text first, call after a reply or no response, always include opt-out, and keep to legal calling hours. Check DNC and your state\'s rules.'],[/state|legal/,'This site lists states without dedicated wholesaling restrictions. Rules change, and some states require licenses or disclosure. Confirm with a real estate attorney.']];
+async function ask(){const v=$('ci').value.trim();if(!v)return;chat('u',v);$('ci').value='';
+ const r=await J('/api/jd','POST',{message:v,history:JH});const j=await r.json().catch(()=>({}));
+ const t=r.ok?j.reply:(j.error||'JD is unavailable.');if(r.ok)JH.push({role:'user',content:v},{role:'assistant',content:t});chat('j',t)}
+const H={auth,logout,addLead,drawLeads,ps,sk,addB,camp,imp,vlink,ask,tab,pay,
+ del:(k,i)=>{D[k].splice(+i,1);save();drawAll()},delb:(k,i)=>{D[k].splice(+i,1);save();drawB()},setst:(i,v)=>{D.leads[+i].st=v;save();drawStats()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&H[t.dataset.a])H[t.dataset.a](...(t.dataset.p||'').split('|'))});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(t&&H[t.dataset.c])H[t.dataset.c](...(t.dataset.p?t.dataset.p.split('|'):[]),t.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='ci')ask();else if(e.target.id==='em'||e.target.id==='pw')auth('in')}});
+const GATE=$('gate').innerHTML;boot();
+</script></body></html>
